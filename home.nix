@@ -10,8 +10,8 @@
    #vscode-fhs
 	 #neovim
 	  alacritty
-	  zellij
-	  tigervnc
+	  #zellij
+	  #tigervnc
     
 
 
@@ -34,7 +34,7 @@
     #arduino-ide
 
     discord
-    spotify
+    #spotify
 
 
   ] ++ lib.optionals stdenv.isDarwin [
@@ -76,14 +76,12 @@
 
 
   programs.zsh = {
-    enableAutosuggestions = true;
+    autosuggestion.enable = true;
     enableCompletion = true;
     # enablesyntax-highlighting
 	  autocd = true;
-    
-    initExtra = 
+    initContent =
     ''
-      export PATH="$HOME/development/flutter/bin:$PATH"
       export PATH="$HOME/.cargo/bin:$PATH"
       export PATH="$HOME/.rustup/toolchains/stable-aarch64-apple-darwin/bin:$PATH"
     '';
@@ -121,7 +119,10 @@
       
       ys="yabai -m query --windows";
 
-	    darwin-re="darwin-rebuild switch --flake ~/.config/nix-darwin";
+	    darwin-re="sudo darwin-rebuild switch --flake $HOME/.config/nix-darwin";
+
+	    idfr="idf.py build flash";
+	    idfm="idf.py monitor";
     };
 
     historySubstringSearch = {

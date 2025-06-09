@@ -18,7 +18,7 @@
         #vscode-fhs
 
         python3
-        poetry
+        uv
         rustc
         cargo
         wasm-pack
@@ -34,9 +34,14 @@
 
       ];
       
-      services.nix-daemon.enable = true;
-      
-      nix.settings.experimental-features = "nix-command flakes";
+      #services.nix-daemon.enable = true;
+      system.primaryUser = "sx";      
+      nix = {
+        optimise.automatic = true;
+        settings = {
+          experimental-features = "nix-command flakes";
+        };
+      };
       users.users.sx.home = "/Users/sx";
       programs.zsh.enable = true;
 
@@ -44,11 +49,15 @@
 
       system.stateVersion = 4;
 
-      nixpkgs.config.allowUnsupportedSystem = true;
-      security.pam.enableSudoTouchIdAuth = true;
-      nixpkgs.config.allowUnfree = true; 
-      nixpkgs.config.allowBroken = true;
-      nixpkgs.hostPlatform = "aarch64-darwin";
+      nixpkgs = {
+        hostPlatform = "aarch64-darwin";
+        config = {
+          allowUnsupportedSystem = true;
+          allowBroken = true;
+          allowUnfree = true; 
+        };
+      };
+      security.pam.services.sudo_local.touchIdAuth = true;
       services.skhd.enable = true;
     };
   in

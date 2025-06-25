@@ -71,7 +71,7 @@
         (import ./skhd.nix)
         (import ./sketchybar.nix)
         home-manager.darwinModules.home-manager {
-          home-manager.useGlobalPkgs = true;
+          home-manager.useGlobalPkgs = false;
           home-manager.useUserPackages = true;
           home-manager.users.sx = import ./home.nix;
         }

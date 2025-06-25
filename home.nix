@@ -5,6 +5,7 @@
 
   programs.direnv.enable = true;
   programs.direnv.nix-direnv.enable = true;
+  nixpkgs.config.allowUnfree = true;
 
   home.packages = with pkgs; [
    #vscode-fhs
@@ -121,8 +122,11 @@
 
 	    darwin-re="sudo darwin-rebuild switch --flake $HOME/.config/nix-darwin";
 
+      nix-esp="nix develop github:mirrexagon/nixpkgs-esp-dev#esp32-idf -c $SHELL";
 	    idfr="idf.py build flash";
 	    idfm="idf.py monitor";
+
+	    nix-jk="nix-shell -p clang-tools git cppcheck 'aspellWithDicts (ps: [ ps.en ])' --command $SHELL";
     };
 
     historySubstringSearch = {

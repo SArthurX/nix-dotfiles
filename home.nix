@@ -22,6 +22,7 @@
     fastfetch
     cmatrix
     cbonsai
+    cava
     ffmpeg
 
     curl
@@ -48,9 +49,43 @@
   
   programs.home-manager.enable = true;
   programs.zsh.enable = true;
-  programs.autojump.enable = true;
   programs.bat.enable = true;
-  programs.fzf.enable = true;  
+  programs.fzf = {
+    enable = true;
+    historyWidget.command = "";
+  };
+
+  programs.zoxide = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+
+  programs.eza = {
+    enable = true;
+    enableZshIntegration = true;
+    icons = "auto";
+    git = true;
+  };
+
+  programs.atuin = {
+    enable = true;
+    enableZshIntegration = true;
+    flags = [ "--disable-up-arrow" ];
+    settings = {
+      style = "compact";
+      inline_height = 18;
+      show_preview = true;
+    };
+  };
+
+  programs.delta = {
+    enable = true;
+    options = {
+      side-by-side = true;
+      line-numbers = true;
+      navigate = true;
+    };
+  };
 
   programs.zsh = {
     autosuggestion.enable = true;
@@ -97,6 +132,7 @@
       ys="yabai -m query --windows";
 
 	    darwin-re="sudo darwin-rebuild switch --flake $HOME/.config/nix-darwin";
+      theme="$HOME/.config/nix-darwin/scripts/theme-switch.sh";
 
       nix-esp="nix develop github:mirrexagon/nixpkgs-esp-dev#esp32-idf -c $SHELL";
 	    idfr="idf.py build flash";
@@ -140,6 +176,7 @@
       cursor-style = "block";
       custom-shader = "${config.home.homeDirectory}/.config/nix-darwin/ghostty/shaders/cursor_smear.glsl";
       custom-shader-animation = "always";
+      config-file = "?${config.home.homeDirectory}/.config/ghostty/theme.conf";
     };
   };
 

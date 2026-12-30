@@ -1,79 +1,58 @@
 { config, pkgs, lib, ... }:
 
 {
-  home.stateVersion = "24.05";
+  home.stateVersion = "25.11";
 
   programs.direnv.enable = true;
   programs.direnv.nix-direnv.enable = true;
-  nixpkgs.config.allowUnfree = true;
 
   home.packages = with pkgs; [
-   #vscode-fhs
-	 #neovim
-	  alacritty
-	  #zellij
-	  #tigervnc
+    #vscode-fhs
+    neovim
+    ripgrep
+    fd
+    lazygit
+    tree-sitter
+    #zellij
+    #tigervnc
     
 
 
     btop
-    neofetch
+    fastfetch
     cmatrix
     cbonsai
-    bat
     ffmpeg
 
     curl
     wget
     zip
     unzip
-    fzf
     jq
     tldr
     yazi
+
+    ghostty-bin
+    tmux
 
     #arduino-ide
 
     discord
     #spotify
 
-
-  ] ++ lib.optionals stdenv.isDarwin [
+    qemu_riscv_mini
+  ] ++ lib.optionals stdenv.hostPlatform.isDarwin [
     	cocoapods
     	m-cli
-    ];
-
-  nixpkgs.overlays = [
-    (self: super: {
-      libsepol = super.libsepol.overrideAttrs (oldAttrs: {
-        preConfigure = ''
-        '';
-      });
-    })
   ];
 
   
   programs.home-manager.enable = true;
   programs.zsh.enable = true;
-  programs.neovim.enable = true;
   programs.autojump.enable = true;
   programs.bat.enable = true;
   programs.fzf.enable = true;  
   programs.alacritty.enable = true;
-  
-
-  programs.alacritty = {
-    settings = {
-      window.opacity = 0.5;
-
-      font = {
-        normal = {
-          family = "MesloLGS NF";
-          style = "Regular";
-        };
-      };
-    };
-  };
 
 
   programs.zsh = {
@@ -126,6 +105,9 @@
 	    idfr="idf.py build flash";
 	    idfm="idf.py monitor";
 
+	    reyab="pkill yabai;darwin-re";
+	    sh-mv="ssh milkv";
+      sh-ar="ssh arch";
 	    nix-jk="nix-shell -p clang-tools git cppcheck 'aspellWithDicts (ps: [ ps.en ])' --command $SHELL";
     };
 
@@ -137,32 +119,13 @@
     };
   };
 
-  programs.neovim = {
-    defaultEditor = true;
-
-		
-    #plugins = with.pkgs.vimPlugins;[
-
-		#];
-#    extraConfig =
-#      ''
-#        set number relativenumber
-#        set list
-#        set listchars=tab:\|\ ,trail:·
-#        set listchars+=precedes:«,extends:»
-#        set listchars+=nbsp:␣
-#        set wrap
-#        set tabstop=2
-#        set shiftwidth=2
-#	set expandtab
-#        set colorcolumn=81
-#	set clipboard=unnamed
-#      '';
-  };
-
   programs.bat = {
     config = {
       theme = "OneHalfDark";
 	  };
   };
+
+  home.sessionVariables.EDITOR = "nvim";
+  xdg.configFile."nvim".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix-darwin/nvim";
+  
 }

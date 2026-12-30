@@ -26,7 +26,7 @@
       yabai -m signal --add event=window_focused   action="sketchybar --trigger window_focus"
       yabai -m signal --add event=window_created   action="sketchybar --trigger windows_on_spaces"
       yabai -m signal --add event=window_destroyed action="sketchybar --trigger windows_on_spaces"
-
+      
 
       # rules
       yabai -m rule --add app="^System Settings$"    manage=off
@@ -39,7 +39,7 @@
      #yabai -m rule --add title="Discord"            manage=off
       yabai -m rule --add title="LINE"               manage=off
       yabai -m rule --add title="sketchybar"         manage=off
-
+      yabai -m rule --add title="League of Legends"  manage=off
 
       #yabai -m rule --add label='mouse_focus_top' app='.*' title='.*' layer=above 
     '';

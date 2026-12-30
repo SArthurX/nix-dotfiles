@@ -32,6 +32,7 @@
         telegram-desktop
         raycast
 
+
       ];
       
       #services.nix-daemon.enable = true;
@@ -51,10 +52,11 @@
 
       nixpkgs = {
         hostPlatform = "aarch64-darwin";
+        overlays = import ./overlays.nix;
         config = {
           allowUnsupportedSystem = true;
-          allowBroken = true;
           allowUnfree = true; 
+          allowBroken = false;
         };
       };
       security.pam.services.sudo_local.touchIdAuth = true;
@@ -62,7 +64,7 @@
     };
   in
   {
-    darwinConfigurations."chenguanyandeMacBook-Pro" = nix-darwin.lib.darwinSystem {
+    darwinConfigurations."mbp" = nix-darwin.lib.darwinSystem {
       system = "aarch64-darwin";
       modules = [
         configuration
@@ -71,13 +73,13 @@
         (import ./skhd.nix)
         (import ./sketchybar.nix)
         home-manager.darwinModules.home-manager {
-          home-manager.useGlobalPkgs = false;
+          home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
           home-manager.users.sx = import ./home.nix;
         }
       ];
     };
 
-    darwinPackages = self.darwinConfigurations."chenguanyandeMacBook-Pro".pkgs;
+    darwinPackages = self.darwinConfigurations."mbp".pkgs;
   };
 }

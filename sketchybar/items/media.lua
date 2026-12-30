@@ -3,6 +3,7 @@ local settings = require "settings"
 local colors = settings.colors
 
 local active_player = nil
+local pulse_state = false
 
 local media = sbar.add("item", "media", {
   position = "center",
@@ -11,7 +12,8 @@ local media = sbar.add("item", "media", {
   icon = {
     string = settings.icons.music,
     color = colors.magenta,
-    font = settings.font("Bold", 15.0),
+    font = settings.font("Bold", 14.0),
+    align = "center",
     padding_left = 10,
     padding_right = 6,
   },
@@ -19,7 +21,8 @@ local media = sbar.add("item", "media", {
     string = "",
     color = colors.text,
     font = settings.font("Bold", 12.5),
-    max_chars = 38,
+    max_chars = 36,
+    padding_left = 0,
     padding_right = 10,
   },
   background = settings.island_bg {
@@ -27,45 +30,95 @@ local media = sbar.add("item", "media", {
   },
 })
 
-local controls = sbar.add("item", "media.controls", {
+local media_header = sbar.add("item", "media.header", {
+  position = "popup." .. media.name,
+  icon = {
+    string = settings.icons.music,
+    color = colors.magenta,
+    font = settings.font("Bold", 13.0),
+    align = "center",
+    padding_left = 12,
+    padding_right = 6,
+  },
+  label = {
+    string = "NOW PLAYING",
+    font = settings.font("Bold", 11.5),
+    color = colors.accent,
+    padding_right = 12,
+  },
+  background = { color = colors.pill_bg, corner_radius = 6, height = 26 },
+})
+
+local track_item = sbar.add("item", "media.track", {
   position = "popup." .. media.name,
   icon = { drawing = false },
   label = {
-    string = "Click bar to Play / Pause",
+    string = "",
+    font = settings.font("Bold", 12.5),
+    color = colors.text,
+    max_chars = 32,
+    padding_left = 12,
+    padding_right = 12,
+  },
+  background = { height = 22 },
+})
+
+local artist_item = sbar.add("item", "media.artist", {
+  position = "popup." .. media.name,
+  icon = { drawing = false },
+  label = {
+    string = "",
     font = settings.font("Regular", 11.5),
     color = colors.text_dim,
-    padding_left = 10,
-    padding_right = 10,
+    max_chars = 32,
+    padding_left = 12,
+    padding_right = 12,
   },
+  background = { height = 20 },
 })
+
+settings.add_popup_divider(media, "ctrl")
 
 local function add_ctrl(name, icon, label, cmd_action)
   local btn = sbar.add("item", "media." .. name, {
     position = "popup." .. media.name,
     icon = {
       string = icon,
-      color = colors.accent,
+      color = colors.accent_alt,
       font = settings.font("Bold", 14.0),
-      padding_left = 10,
-      padding_right = 6,
+      align = "center",
+      width = 28,
+      padding_left = 8,
+      padding_right = 4,
     },
     label = {
       string = label,
       color = colors.text,
       font = settings.font("Regular", 12.5),
-      padding_right = 12,
+      padding_left = 2,
+      padding_right = 14,
     },
+    background = { color = colors.transparent, corner_radius = 6, height = 26 },
   })
+  btn:subscribe("mouse.entered", function()
+    sbar.animate("tanh", 8, function()
+      btn:set { background = { color = colors.pill_active } }
+    end)
+  end)
+  btn:subscribe("mouse.exited", function()
+    sbar.animate("tanh", 8, function()
+      btn:set { background = { color = colors.transparent } }
+    end)
+  end)
   btn:subscribe("mouse.clicked", function()
     if active_player then
       sbar.exec('osascript -e \'tell application "' .. active_player .. '" to ' .. cmd_action .. "'")
     end
-    media:set { popup = { drawing = false } }
   end)
 end
 
 add_ctrl("prev", settings.icons.prev, "Previous Track", "previous track")
-add_ctrl("toggle", settings.icons.play .. "/" .. settings.icons.pause, "Play / Pause", "playpause")
+add_ctrl("toggle", settings.icons.play, "Play / Pause", "playpause")
 add_ctrl("next", settings.icons.next, "Next Track", "next track")
 
 local query_cmd = [[
@@ -93,7 +146,8 @@ local function update_media()
     local line = (out or ""):gsub("[\r\n]+$", "")
     if line == "" then
       active_player = nil
-      media:set { drawing = false, popup = { drawing = false } }
+      settings.close_popup(media)
+      media:set { drawing = false }
       return
     end
     local app, _, track, artist = line:match "^([^|]+)|([^|]+)|([^|]*)|(.*)$"
@@ -102,12 +156,19 @@ local function update_media()
       return
     end
     active_player = app
+    pulse_state = not pulse_state
     local text = (artist and artist ~= "") and (track .. " — " .. artist) or track
-    controls:set { label = { string = app .. " · Now Playing" } }
-    sbar.animate("tanh", 12, function()
+    media_header:set { label = { string = string.upper(app) .. "  ·  PLAYING" } }
+    track_item:set { label = { string = track } }
+    artist_item:set { label = { string = artist or "" } }
+    sbar.animate("sin", 20, function()
       media:set {
         drawing = true,
+        icon = { color = pulse_state and colors.accent or colors.magenta },
         label = { string = text },
+        background = {
+          border_color = pulse_state and colors.border_active or colors.border,
+        },
       }
     end)
   end)
@@ -115,17 +176,24 @@ end
 
 media:subscribe({ "routine", "forced", "system_woke" }, update_media)
 
-media:subscribe("mouse.clicked", function(env)
-  if env.BUTTON == "right" then
-    media:set { popup = { drawing = "toggle" } }
-  elseif active_player then
-    sbar.exec('osascript -e \'tell application "' .. active_player .. '" to playpause\'')
-    sbar.exec("sleep 0.2", update_media)
-  end
+media:subscribe("mouse.entered", function()
+  sbar.animate("tanh", 10, function()
+    media:set { background = { color = colors.pill_bg } }
+  end)
+end)
+
+media:subscribe("mouse.exited", function()
+  sbar.animate("tanh", 10, function()
+    media:set { background = { color = colors.island_bg } }
+  end)
+end)
+
+media:subscribe("mouse.clicked", function()
+  settings.toggle_popup(media, update_media)
 end)
 
 media:subscribe("mouse.exited.global", function()
-  media:set { popup = { drawing = false } }
+  settings.close_popup(media)
 end)
 
 return media

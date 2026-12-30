@@ -23,14 +23,15 @@ sbar.default {
   icon = {
     font = settings.font("Bold", 15.0),
     color = colors.text,
-    padding_left = settings.paddings,
-    padding_right = settings.paddings,
+    align = "center",
+    padding_left = 0,
+    padding_right = 0,
   },
   label = {
     font = settings.font("Bold", 13.0),
     color = colors.text,
-    padding_left = settings.paddings,
-    padding_right = settings.paddings,
+    padding_left = 0,
+    padding_right = 0,
   },
   background = {
     height = settings.island_height,
@@ -39,8 +40,8 @@ sbar.default {
     color = colors.transparent,
   },
   popup = settings.popup_style(),
-  padding_left = 3,
-  padding_right = 3,
+  padding_left = 2,
+  padding_right = 2,
 }
 
 -- Left islands
@@ -66,8 +67,8 @@ sbar.add("bracket", "island.right", {
   cpu.name,
 }, {
   background = settings.island_bg {
-    padding_left = 6,
-    padding_right = 6,
+    padding_left = 4,
+    padding_right = 4,
   },
 })
 

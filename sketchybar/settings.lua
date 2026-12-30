@@ -1,3 +1,4 @@
+local sbar = require "sketchybar"
 local themes = require "themes"
 local colors = themes.current()
 
@@ -80,16 +81,102 @@ end
 function M.popup_style()
   return {
     align = "center",
-    height = 30,
-    blur_radius = 25,
+    height = 28,
+    y_offset = 6,
+    blur_radius = 35,
     background = {
       color = colors.popup_bg,
-      corner_radius = 10,
-      border_width = 1,
+      corner_radius = 12,
+      border_width = 1.5,
       border_color = colors.border_active,
-      shadow = { drawing = true },
+      padding_left = 6,
+      padding_right = 6,
+      shadow = {
+        drawing = true,
+        color = colors.shadow,
+        angle = 90,
+        distance = 10,
+      },
     },
   }
+end
+
+-- Elastic floating card popup controller (mutual exclusion + smooth spring slide)
+local open_popups = {}
+
+function M.close_popup(item)
+  if not open_popups[item.name] then
+    item:set { popup = { drawing = false } }
+    return
+  end
+  open_popups[item.name] = nil
+  item:set { popup = { drawing = false, y_offset = 6 } }
+end
+
+function M.close_all_popups(except_name)
+  for name, item in pairs(open_popups) do
+    if name ~= except_name then
+      M.close_popup(item)
+    end
+  end
+end
+
+function M.open_popup(item)
+  M.close_all_popups(item.name)
+  open_popups[item.name] = item
+  item:set {
+    popup = {
+      drawing = true,
+      y_offset = 16,
+      background = { border_color = colors.accent },
+    },
+  }
+  sbar.animate("tanh", 12, function()
+    item:set {
+      popup = {
+        y_offset = 6,
+        background = { border_color = colors.border_active },
+      },
+    }
+  end)
+end
+
+function M.toggle_popup(item, on_open)
+  if open_popups[item.name] then
+    M.close_popup(item)
+  else
+    if on_open then
+      on_open()
+    end
+    M.open_popup(item)
+  end
+end
+
+function M.is_popup_open(item)
+  return open_popups[item.name] ~= nil
+end
+
+function M.bar_meter(pct, width)
+  width = width or 10
+  local clamped = math.max(0, math.min(100, pct or 0))
+  local filled = math.floor((clamped / 100.0) * width + 0.5)
+  return string.rep("█", filled) .. string.rep("░", width - filled)
+end
+
+function M.add_popup_divider(parent, name)
+  return sbar.add("item", parent.name .. ".div." .. name, {
+    position = "popup." .. parent.name,
+    icon = { drawing = false },
+    label = { drawing = false },
+    background = {
+      height = 1,
+      color = colors.border,
+      padding_left = 10,
+      padding_right = 10,
+    },
+    padding_left = 8,
+    padding_right = 8,
+  })
 end
 
 return M

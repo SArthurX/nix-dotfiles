@@ -6,19 +6,21 @@ local colors = settings.colors
 local front_app = sbar.add("item", "front_app", {
   position = "left",
   padding_left = 6,
+  padding_right = 2,
   icon = {
     string = ":default:",
     font = settings.app_font(15.0),
     color = colors.accent_alt,
+    align = "center",
     padding_left = 10,
-    padding_right = 4,
+    padding_right = 6,
     y_offset = -1,
   },
   label = {
     string = "",
     font = settings.font("Bold", 13.0),
     color = colors.text,
-    padding_left = 2,
+    padding_left = 0,
     padding_right = 10,
   },
   background = settings.island_bg(),
@@ -27,10 +29,33 @@ local front_app = sbar.add("item", "front_app", {
 front_app:subscribe("front_app_switched", function(env)
   local app = env.INFO or ""
   local glyph = app_icons[app] or ":default:"
-  sbar.animate("tanh", 12, function()
+  -- Cyberpunk HUD flash & slide animation on app switch
+  front_app:set {
+    icon = { string = glyph, color = colors.accent },
+    label = { string = app, color = colors.accent },
+    background = { border_color = colors.border_active },
+  }
+  sbar.animate("tanh", 18, function()
     front_app:set {
-      icon = { string = glyph },
-      label = { string = app },
+      icon = { color = colors.accent_alt },
+      label = { color = colors.text },
+      background = { border_color = colors.border },
+    }
+  end)
+end)
+
+front_app:subscribe("mouse.entered", function()
+  sbar.animate("tanh", 10, function()
+    front_app:set {
+      background = { border_color = colors.border_active, color = colors.pill_bg },
+    }
+  end)
+end)
+
+front_app:subscribe("mouse.exited", function()
+  sbar.animate("tanh", 10, function()
+    front_app:set {
+      background = { border_color = colors.border, color = colors.island_bg },
     }
   end)
 end)

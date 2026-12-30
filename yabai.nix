@@ -18,6 +18,15 @@
       left_padding = 15;
       right_padding = 15;
       window_gap = 10;
+
+      # visuals & animations
+      window_shadow = "float";
+      window_opacity = "on";
+      window_opacity_duration = "0.15";
+      active_window_opacity = "1.0";
+      normal_window_opacity = "0.92";
+      window_animation_duration = "0.15";
+      window_animation_easing = "ease_out_quint";
     };
     extraConfig = 
       ''

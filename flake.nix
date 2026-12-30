@@ -72,6 +72,7 @@
         (import ./yabai.nix)
         (import ./skhd.nix)
         (import ./sketchybar.nix)
+        (import ./borders.nix)
         home-manager.darwinModules.home-manager {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;

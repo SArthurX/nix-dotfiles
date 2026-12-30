@@ -32,14 +32,15 @@
       yabai -m rule --add app="^System Settings$"    manage=off
       yabai -m rule --add app="^System Information$" manage=off
       yabai -m rule --add app="^System Preferences$" manage=off
+      yabai -m rule --add app="^Riot Client$"        manage=off
+      yabai -m rule --add app="^League of Legends"   manage=off
+      yabai -m rule --add app="^LINE$"               manage=off
+      yabai -m rule --add app="^sketchybar$"         manage=off
+      #yabai -m rule --add app="^Discord$"           manage=off
 
-      yabai -m rule --add title="Preferences$"       manage=off
-      yabai -m rule --add title="Settings"           manage=off
-      yabai -m rule --add title="Riot Client"        manage=off
-     #yabai -m rule --add title="Discord"            manage=off
-      yabai -m rule --add title="LINE"               manage=off
-      yabai -m rule --add title="sketchybar"         manage=off
-      yabai -m rule --add title="League of Legends"  manage=off
+      yabai -m rule --add title="(Preferences|Settings)$" manage=off
+
+      yabai -m rule --apply
 
       #yabai -m rule --add label='mouse_focus_top' app='.*' title='.*' layer=above 
     '';

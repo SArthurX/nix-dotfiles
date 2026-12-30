@@ -24,10 +24,11 @@
       alt + shift - l : yabai -m window --swap east
 
 
-      alt + shift - w : yabai -m window -- resize top:0:-20
-      alt + shift - a : yabai -m window -- resize top:0:-20
-      alt + shift - s : yabai -m window -- resize top:0:-20
-      alt + shift - d : yabai -m window -- resize top:0:-20
+      # resize window
+      alt + shift - w : yabai -m window --resize top:0:-20 || yabai -m window --resize bottom:0:-20
+      alt + shift - a : yabai -m window --resize left:-20:0 || yabai -m window --resize right:-20:0
+      alt + shift - s : yabai -m window --resize bottom:0:20 || yabai -m window --resize top:0:20
+      alt + shift - d : yabai -m window --resize right:20:0 || yabai -m window --resize left:20:0
 
       alt - r : yabai -m space --rotate 270
       alt + shift - r : yabai -m space --rotate 90

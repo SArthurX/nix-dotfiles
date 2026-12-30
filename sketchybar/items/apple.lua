@@ -87,17 +87,10 @@ for _, key in ipairs(themes.order) do
     palette.label,
     palette.accent,
     function()
-      local f = io.open(themes.state_file, "w")
-      if f then
-        f:write(key .. "\n")
-        f:close()
-      end
-      sbar.exec "sketchybar --reload"
+      sbar.exec('"$HOME/.config/nix-darwin/scripts/theme-switch.sh" ' .. key)
     end
   )
 end
-
-settings.add_popup_divider(apple, "sys")
 
 add_popup_item("prefs", "", "System Settings", colors.text_dim, function()
   sbar.exec 'open -a "System Settings"'

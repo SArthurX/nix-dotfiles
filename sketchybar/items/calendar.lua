@@ -65,8 +65,6 @@ local cal_header = sbar.add("item", "widgets.calendar.header", {
   background = { color = colors.transparent, corner_radius = 6, height = 24 },
 })
 
-settings.add_popup_divider(calendar, "top")
-
 sbar.add("item", "widgets.calendar.weekdays", {
   position = "popup." .. calendar.name,
   icon = { drawing = false },
@@ -95,8 +93,6 @@ for w = 1, 6 do
     background = { color = colors.transparent, corner_radius = 5, height = 22 },
   })
 end
-
-settings.add_popup_divider(calendar, "bot")
 
 local function add_nav(name, icon, label)
   return sbar.add("item", "widgets.calendar." .. name, {

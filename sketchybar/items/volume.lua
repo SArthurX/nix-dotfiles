@@ -2,10 +2,11 @@ local sbar = require "sketchybar"
 local settings = require "settings"
 local colors = settings.colors
 
-local current_vol = 50
+local current_vol = nil
 local prev_nonzero_vol = 50
 local vol_change_seq = 0
 local is_hovered = false
+local initialized = false
 
 local volume = sbar.add("item", "widgets.volume", {
   position = "right",
@@ -112,11 +113,28 @@ end
 
 volume:subscribe("volume_change", function(env)
   local v = tonumber(env.INFO) or 0
+  local prev = current_vol
   current_vol = v
   if v > 0 then
     prev_nonzero_vol = v
   end
   local icon, col = icon_for_volume(v)
+
+  if not initialized then
+    initialized = true
+    volume:set {
+      icon = { string = icon, color = col },
+      label = { string = string.format("%d%%", v) },
+    }
+    audio_header:set { icon = { string = icon, color = col } }
+    slider:set { slider = { percentage = v } }
+    return
+  end
+
+  if prev == v then
+    return
+  end
+
   sbar.animate("tanh", 10, function()
     volume:set {
       icon = { string = icon, color = col },
@@ -165,7 +183,7 @@ volume:subscribe("mouse.scrolled", function(env)
   if delta == 0 then
     return
   end
-  local next_vol = math.max(0, math.min(100, current_vol + (delta > 0 and 5 or -5)))
+  local next_vol = math.max(0, math.min(100, (current_vol or 50) + (delta > 0 and 5 or -5)))
   sbar.exec("osascript -e 'set volume output volume " .. next_vol .. "'")
 end)
 

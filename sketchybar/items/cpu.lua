@@ -93,8 +93,6 @@ local ram_bar = sbar.add("item", "widgets.cpu.ram", {
   },
 })
 
-settings.add_popup_divider(cpu, "top")
-
 local top_items = {}
 for i = 1, 3 do
   top_items[i] = sbar.add("item", "widgets.cpu.top." .. i, {
@@ -117,8 +115,6 @@ for i = 1, 3 do
     background = { height = 22 },
   })
 end
-
-settings.add_popup_divider(cpu, "bot")
 
 local open_act = sbar.add("item", "widgets.cpu.open", {
   position = "popup." .. cpu.name,

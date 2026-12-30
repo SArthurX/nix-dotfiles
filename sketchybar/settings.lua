@@ -81,7 +81,7 @@ end
 function M.popup_style()
   return {
     align = "center",
-    height = 28,
+    height = 24,
     y_offset = 6,
     blur_radius = 35,
     background = {
@@ -89,8 +89,8 @@ function M.popup_style()
       corner_radius = 12,
       border_width = 1.5,
       border_color = colors.border_active,
-      padding_left = 6,
-      padding_right = 6,
+      padding_left = 4,
+      padding_right = 4,
       shadow = {
         drawing = true,
         color = colors.shadow,
@@ -101,42 +101,70 @@ function M.popup_style()
   }
 end
 
--- Elastic floating card popup controller (mutual exclusion + smooth spring slide)
+-- Dynamic-Island style expand-down / retract-up popup controller
 local open_popups = {}
+local anim_seq = {}
 
-function M.close_popup(item)
-  if not open_popups[item.name] then
+function M.close_popup(item, instant)
+  local name = item.name
+  if not open_popups[name] then
     item:set { popup = { drawing = false } }
     return
   end
-  open_popups[item.name] = nil
-  item:set { popup = { drawing = false, y_offset = 6 } }
+  open_popups[name] = nil
+  anim_seq[name] = (anim_seq[name] or 0) + 1
+  local seq = anim_seq[name]
+
+  if instant then
+    item:set { popup = { drawing = false, y_offset = 6 } }
+    return
+  end
+
+  sbar.animate("sin", 6, function()
+    item:set {
+      popup = { y_offset = -6 },
+    }
+  end)
+  sbar.exec("sleep 0.1", function()
+    if anim_seq[name] == seq then
+      item:set {
+        popup = {
+          drawing = false,
+          y_offset = 6,
+        },
+      }
+    end
+  end)
 end
 
 function M.close_all_popups(except_name)
   for name, item in pairs(open_popups) do
     if name ~= except_name then
-      M.close_popup(item)
+      M.close_popup(item, true)
     end
   end
 end
 
 function M.open_popup(item)
-  M.close_all_popups(item.name)
-  open_popups[item.name] = item
+  local name = item.name
+  M.close_all_popups(name)
+  open_popups[name] = item
+  anim_seq[name] = (anim_seq[name] or 0) + 1
+
   item:set {
     popup = {
       drawing = true,
-      y_offset = 16,
-      background = { border_color = colors.accent },
+      y_offset = -6,
+      blur_radius = 35,
+      background = {
+        color = colors.popup_bg,
+        border_color = colors.border_active,
+      },
     },
   }
-  sbar.animate("tanh", 12, function()
+  sbar.animate("tanh", 10, function()
     item:set {
-      popup = {
-        y_offset = 6,
-        background = { border_color = colors.border_active },
-      },
+      popup = { y_offset = 6 },
     }
   end)
 end
@@ -161,22 +189,6 @@ function M.bar_meter(pct, width)
   local clamped = math.max(0, math.min(100, pct or 0))
   local filled = math.floor((clamped / 100.0) * width + 0.5)
   return string.rep("█", filled) .. string.rep("░", width - filled)
-end
-
-function M.add_popup_divider(parent, name)
-  return sbar.add("item", parent.name .. ".div." .. name, {
-    position = "popup." .. parent.name,
-    icon = { drawing = false },
-    label = { drawing = false },
-    background = {
-      height = 1,
-      color = colors.border,
-      padding_left = 10,
-      padding_right = 10,
-    },
-    padding_left = 8,
-    padding_right = 8,
-  })
 end
 
 return M

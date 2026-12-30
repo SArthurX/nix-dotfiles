@@ -75,8 +75,6 @@ local speed_item = sbar.add("item", "widgets.wifi.speed", {
   },
 })
 
-settings.add_popup_divider(wifi, "ip")
-
 local ip_item = sbar.add("item", "widgets.wifi.ip", {
   position = "popup." .. wifi.name,
   icon = {

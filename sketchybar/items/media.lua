@@ -77,8 +77,6 @@ local artist_item = sbar.add("item", "media.artist", {
   background = { height = 20 },
 })
 
-settings.add_popup_divider(media, "ctrl")
-
 local function add_ctrl(name, icon, label, cmd_action)
   local btn = sbar.add("item", "media." .. name, {
     position = "popup." .. media.name,

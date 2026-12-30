@@ -60,8 +60,6 @@ local charge_bar = sbar.add("item", "widgets.battery.bar", {
   },
 })
 
-settings.add_popup_divider(battery, "mid")
-
 local remaining_item = sbar.add("item", "widgets.battery.remaining", {
   position = "popup." .. battery.name,
   icon = {

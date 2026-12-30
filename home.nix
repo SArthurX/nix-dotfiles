@@ -32,7 +32,6 @@
     tldr
     yazi
 
-    ghostty-bin
     tmux
 
     #arduino-ide
@@ -52,8 +51,6 @@
   programs.autojump.enable = true;
   programs.bat.enable = true;
   programs.fzf.enable = true;  
-  programs.alacritty.enable = true;
-
 
   programs.zsh = {
     autosuggestion.enable = true;
@@ -123,6 +120,27 @@
     config = {
       theme = "OneHalfDark";
 	  };
+  };
+
+  programs.ghostty = {
+    enable = true;
+    package = pkgs.ghostty-bin;
+    enableZshIntegration = true;
+    settings = {
+      theme = "Catppuccin Macchiato";
+      font-family = "MesloLGS NF";
+      font-style = "Regular";
+      font-size = 14;
+      background-opacity = 0.78;
+      background-blur = 20;
+      macos-titlebar-style = "hidden";
+      window-padding-x = 12;
+      window-padding-y = 10;
+      window-padding-balance = true;
+      cursor-style = "block";
+      custom-shader = "${config.home.homeDirectory}/.config/nix-darwin/ghostty/shaders/cursor_smear.glsl";
+      custom-shader-animation = "always";
+    };
   };
 
   home.sessionVariables.EDITOR = "nvim";

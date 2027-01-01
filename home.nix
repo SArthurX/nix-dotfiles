@@ -96,6 +96,27 @@
     ''
       export PATH="$HOME/.cargo/bin:$PATH"
       export PATH="$HOME/.rustup/toolchains/stable-aarch64-apple-darwin/bin:$PATH"
+
+      ff() {
+        local auto=0
+        if [[ "''${1:-}" == "--auto" ]]; then
+          auto=1
+          shift
+        fi
+        local cols=''${COLUMNS:-$(tput cols 2>/dev/null || echo 100)}
+        local lines=''${LINES:-$(tput lines 2>/dev/null || echo 30)}
+        if (( cols >= 110 && lines >= 25 )); then
+          fastfetch "$@"
+        elif (( cols >= 58 && lines >= 18 )); then
+          fastfetch --logo none "$@"
+        elif (( auto == 0 )); then
+          fastfetch --logo none --structure os:shell:memory:battery "$@"
+        fi
+      }
+
+      if [[ -o interactive && -t 1 && -z "$TMUX" && -z "$NVIM" && "$TERM_PROGRAM" != "vscode" && "$SHLVL" -le 2 ]]; then
+        ff --auto
+      fi
     '';
 
     plugins = [

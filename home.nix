@@ -33,7 +33,7 @@
     tldr
     yazi
 
-    tmux
+    sesh
 
     #arduino-ide
 
@@ -87,6 +87,72 @@
     };
   };
 
+  programs.tmux = {
+    enable = true;
+    prefix = "C-a";
+    baseIndex = 1;
+    escapeTime = 0;
+    focusEvents = true;
+    historyLimit = 10000;
+    keyMode = "vi";
+    mouse = true;
+    terminal = "tmux-256color";
+    extraConfig = ''
+      # True color & Ghostty passthrough
+      set -ag terminal-overrides ",xterm-ghostty:RGB,xterm-256color:RGB"
+      set -g allow-passthrough on
+      set -g set-clipboard on
+      set -g detach-on-destroy off
+      set -g renumber-windows on
+      setw -g pane-base-index 1
+      set -g status-position bottom
+      set -g status-interval 5
+      set -g status-justify left
+
+      # Prefix & splits (keep current directory)
+      unbind %
+      unbind '"'
+      bind C-a send-prefix
+      bind | split-window -h -c "#{pane_current_path}"
+      bind - split-window -v -c "#{pane_current_path}"
+      bind c new-window -c "#{pane_current_path}"
+      bind r source-file ~/.config/tmux/tmux.conf \; display-message " ◈ tmux reloaded "
+
+      # Vim-style pane navigation & resizing
+      bind h select-pane -L
+      bind j select-pane -D
+      bind k select-pane -U
+      bind l select-pane -R
+      bind -r H resize-pane -L 5
+      bind -r J resize-pane -D 5
+      bind -r K resize-pane -U 5
+      bind -r L resize-pane -R 5
+
+      # Vi copy mode -> macOS clipboard
+      bind -T copy-mode-vi v send -X begin-selection
+      bind -T copy-mode-vi y send -X copy-pipe-and-cancel "pbcopy"
+
+      # Sesh floating session picker (prefix + T)
+      bind T display-popup -E -w 78% -h 68% -b rounded -T " ◈ SESH " "sesh connect \"\$(sesh list --icons | fzf --ansi --no-sort --prompt='⚡ ' --header='  ^a all  ^t tmux  ^z zoxide  ^x kill' --bind='tab:down,btab:up' --bind='ctrl-a:change-prompt(⚡ )+reload(sesh list --icons)' --bind='ctrl-t:change-prompt( )+reload(sesh list -t --icons)' --bind='ctrl-z:change-prompt( )+reload(sesh list -z --icons)' --bind='ctrl-x:execute(tmux kill-session -t {2..})+change-prompt(⚡ )+reload(sesh list --icons)' --preview-window='right:55%' --preview='sesh preview {}')\""
+
+      # Lazygit floating popup (prefix + g)
+      bind g display-popup -E -w 88% -h 86% -b rounded -T " 󰊢 LAZYGIT " -d "#{pane_current_path}" "lazygit"
+
+      # Load live theme-synced capsule status bar
+      if-shell "[ -f ~/.config/tmux/theme.conf ]" "source-file ~/.config/tmux/theme.conf"
+    '';
+  };
+
+  xdg.configFile."sesh/sesh.toml".text = ''
+    [default_session]
+    preview_command = "eza --all --git --icons --color=always {}"
+
+    [[session]]
+    name = "nix-darwin"
+    path = "~/.config/nix-darwin"
+    startup_command = "nvim"
+  '';
+
   programs.zsh = {
     autosuggestion.enable = true;
     enableCompletion = true;
@@ -117,6 +183,21 @@
       if [[ -o interactive && -t 1 && -z "$TMUX" && -z "$NVIM" && "$TERM_PROGRAM" != "vscode" && "$SHLVL" -le 2 ]]; then
         ff --auto
       fi
+
+      s() {
+        local session
+        session=$(sesh list --icons | fzf \
+          --ansi --no-sort --border=rounded --border-label=" ◈ SESH " \
+          --prompt="⚡ " --header="  ^a all  ^t tmux  ^z zoxide  ^x kill" \
+          --bind="tab:down,btab:up" \
+          --bind="ctrl-a:change-prompt(⚡ )+reload(sesh list --icons)" \
+          --bind="ctrl-t:change-prompt( )+reload(sesh list -t --icons)" \
+          --bind="ctrl-z:change-prompt( )+reload(sesh list -z --icons)" \
+          --bind="ctrl-x:execute(tmux kill-session -t {2..})+change-prompt(⚡ )+reload(sesh list --icons)" \
+          --preview-window="right:55%" \
+          --preview="sesh preview {}")
+        [[ -n "$session" ]] && sesh connect "$session"
+      }
     '';
 
     plugins = [

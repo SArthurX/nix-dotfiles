@@ -1,6 +1,9 @@
 #!/usr/bin/env sh
 set -eu
 
+USER_NAME="${USER:-$(id -un)}"
+export PATH="/etc/profiles/per-user/$USER_NAME/bin:$HOME/.nix-profile/bin:/run/current-system/sw/bin:$PATH"
+
 NIX_DIR="$HOME/.config/nix-darwin"
 STATE_FILE="$HOME/.config/sketchybar_theme"
 GHOSTTY_DIR="$HOME/.config/ghostty"
@@ -12,6 +15,8 @@ CAVA_CONF="$CAVA_DIR/config"
 FF_DIR="$HOME/.config/fastfetch"
 FF_CONF="$FF_DIR/config.jsonc"
 FF_LOGO="$NIX_DIR/fastfetch/logo.txt"
+TMUX_DIR="$HOME/.config/tmux"
+TMUX_THEME_CONF="$TMUX_DIR/theme.conf"
 
 usage() {
   CURRENT="cyberpunk"
@@ -46,6 +51,13 @@ case "$THEME" in
     FF_BORDER="38;2;5;217;232"
     FF_KEY="38;2;255;42;109"
     FF_TITLE="38;2;252;238;10"
+    TMUX_BG="#0b0d17"
+    TMUX_SURFACE="#181c30"
+    TMUX_FG="#e6edf7"
+    TMUX_DIM="#7a86a8"
+    TMUX_ACCENT="#ff2a6d"
+    TMUX_ALT="#05d9e8"
+    TMUX_PREFIX="#fcee0a"
     ;;
   tokyo)
     THEME_LABEL="Tokyo Night"
@@ -64,6 +76,13 @@ case "$THEME" in
     FF_BORDER="38;2;122;162;247"
     FF_KEY="38;2;187;154;247"
     FF_TITLE="38;2;125;207;255"
+    TMUX_BG="#16161e"
+    TMUX_SURFACE="#24283b"
+    TMUX_FG="#c0caf5"
+    TMUX_DIM="#565f89"
+    TMUX_ACCENT="#7aa2f7"
+    TMUX_ALT="#bb9af7"
+    TMUX_PREFIX="#73daca"
     ;;
   passion)
     THEME_LABEL="Crimson Heat"
@@ -82,6 +101,13 @@ case "$THEME" in
     FF_BORDER="38;2;255;77;109"
     FF_KEY="38;2;255;158;0"
     FF_TITLE="38;2;255;190;11"
+    TMUX_BG="#180e12"
+    TMUX_SURFACE="#2a1a21"
+    TMUX_FG="#fff0f3"
+    TMUX_DIM="#a87b88"
+    TMUX_ACCENT="#ff4d6d"
+    TMUX_ALT="#ff9e00"
+    TMUX_PREFIX="#ffbe0b"
     ;;
   catppuccin)
     THEME_LABEL="Catppuccin Macchiato"
@@ -100,6 +126,13 @@ case "$THEME" in
     FF_BORDER="38;2;138;173;244"
     FF_KEY="38;2;198;160;246"
     FF_TITLE="38;2;245;189;230"
+    TMUX_BG="#1e2030"
+    TMUX_SURFACE="#363a4f"
+    TMUX_FG="#cad3f5"
+    TMUX_DIM="#8087a2"
+    TMUX_ACCENT="#c6a0f6"
+    TMUX_ALT="#8aadf4"
+    TMUX_PREFIX="#f5bde6"
     ;;
   *)
     echo "Unknown theme: $THEME" >&2
@@ -109,7 +142,7 @@ case "$THEME" in
 esac
 
 # 1. Persist theme state
-mkdir -p "$HOME/.config" "$GHOSTTY_DIR" "$CAVA_DIR" "$FF_DIR"
+mkdir -p "$HOME/.config" "$GHOSTTY_DIR" "$CAVA_DIR" "$FF_DIR" "$TMUX_DIR"
 printf '%s\n' "$THEME" > "$STATE_FILE"
 
 # 2. Update Ghostty theme + cursor smear shader colors
@@ -264,15 +297,46 @@ cat > "$FF_CONF" <<EOF
 }
 EOF
 
-# 5. Live-update JankyBorders (instant IPC, no restart needed)
+# 5. Update Tmux transparent capsule status bar theme (live-reloads running tmux)
+cat > "$TMUX_THEME_CONF" <<EOF
+# Transparent bar background
+set -g status-style "bg=default,fg=$TMUX_FG"
+set -g status-left-length 60
+set -g status-right-length 80
+
+# Pane & popup borders
+set -g pane-border-style "fg=$TMUX_SURFACE"
+set -g pane-active-border-style "fg=$TMUX_ACCENT"
+set -g popup-border-style "fg=$TMUX_ALT"
+set -g message-style "bg=$TMUX_SURFACE,fg=$TMUX_PREFIX,bold"
+set -g mode-style "bg=$TMUX_ACCENT,fg=$TMUX_BG,bold"
+
+# Left session capsule (lights up in prefix color when Ctrl+a is active)
+set -g status-left "#{?client_prefix,#[fg=$TMUX_PREFIX]#[bg=$TMUX_PREFIX fg=$TMUX_BG bold]  #S #[bg=default fg=$TMUX_PREFIX],#[fg=$TMUX_ACCENT]#[bg=$TMUX_ACCENT fg=$TMUX_BG bold]  #S #[bg=default fg=$TMUX_ACCENT]}  "
+
+# Window capsules
+set -g window-status-separator " "
+set -g window-status-format "#[fg=$TMUX_SURFACE]#[bg=$TMUX_SURFACE fg=$TMUX_DIM] #I #{?#{==:#W,nvim}, ,#{?#{==:#W,zsh}, ,#{?#{==:#W,lazygit},󰊢 ,}}}#W #[bg=default fg=$TMUX_SURFACE]"
+set -g window-status-current-format "#[fg=$TMUX_ALT]#[bg=$TMUX_ALT fg=$TMUX_BG bold] #I #{?#{==:#W,nvim}, ,#{?#{==:#W,zsh}, ,#{?#{==:#W,lazygit},󰊢 ,}}}#W #[bg=default fg=$TMUX_ALT]"
+
+# Right capsules (current folder + clock)
+set -g status-right "#[fg=$TMUX_SURFACE]#[bg=$TMUX_SURFACE fg=$TMUX_ALT]  #[fg=$TMUX_FG]#{b:pane_current_path} #[bg=default fg=$TMUX_SURFACE] #[fg=$TMUX_SURFACE]#[bg=$TMUX_SURFACE fg=$TMUX_PREFIX] 󰥔 #[fg=$TMUX_FG bold]%H:%M #[bg=default fg=$TMUX_SURFACE]"
+EOF
+
+if command -v tmux >/dev/null 2>&1 && tmux info >/dev/null 2>&1; then
+  tmux source-file "$TMUX_THEME_CONF" >/dev/null 2>&1 || true
+  tmux refresh-client -S >/dev/null 2>&1 || true
+fi
+
+# 6. Live-update JankyBorders (instant IPC, no restart needed)
 if command -v borders >/dev/null 2>&1; then
   borders "active_color=$BORDER_ACTIVE" "inactive_color=$BORDER_INACTIVE" >/dev/null 2>&1 || true
 fi
 
-# 6. Reload SketchyBar
+# 7. Reload SketchyBar
 if command -v sketchybar >/dev/null 2>&1; then
   sketchybar --reload >/dev/null 2>&1 || true
 fi
 
-echo "Switched theme to: $THEME (SketchyBar + JankyBorders + Ghostty + Cava + Fastfetch)"
+echo "Switched theme to: $THEME (SketchyBar + JankyBorders + Ghostty + Cava + Fastfetch + Tmux)"
 echo "Tip: press Cmd+Shift+, in Ghostty to reload open terminals immediately."

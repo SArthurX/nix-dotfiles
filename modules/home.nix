@@ -1,5 +1,8 @@
 { config, pkgs, lib, ... }:
-
+let
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+  copyCmd = if isDarwin then "pbcopy" else "wl-copy";
+in
 {
   home.stateVersion = "25.11";
 
@@ -39,11 +42,10 @@
 
     discord
     #spotify
-
+  ] ++ lib.optionals isDarwin [
     qemu_riscv_mini
-  ] ++ lib.optionals stdenv.hostPlatform.isDarwin [
-    	cocoapods
-    	m-cli
+    cocoapods
+    m-cli
   ];
 
   
@@ -128,9 +130,9 @@
       bind -r K resize-pane -U 5
       bind -r L resize-pane -R 5
 
-      # Vi copy mode -> macOS clipboard
+      # Vi copy mode -> system clipboard
       bind -T copy-mode-vi v send -X begin-selection
-      bind -T copy-mode-vi y send -X copy-pipe-and-cancel "pbcopy"
+      bind -T copy-mode-vi y send -X copy-pipe-and-cancel "${copyCmd}"
 
       # Sesh floating session picker (prefix + T)
       bind T display-popup -E -w 78% -h 68% -b rounded -T " ◈ SESH " "sesh connect \"\$(sesh list --icons | fzf --ansi --no-sort --prompt='⚡ ' --header='  ^a all  ^t tmux  ^z zoxide  ^x kill' --bind='tab:down,btab:up' --bind='ctrl-a:change-prompt(⚡ )+reload(sesh list --icons)' --bind='ctrl-t:change-prompt( )+reload(sesh list -t --icons)' --bind='ctrl-z:change-prompt( )+reload(sesh list -z --icons)' --bind='ctrl-x:execute(tmux kill-session -t {2..})+change-prompt(⚡ )+reload(sesh list --icons)' --preview-window='right:55%' --preview='sesh preview {}')\""
@@ -234,6 +236,7 @@
       ys="yabai -m query --windows";
 
 	    darwin-re="$HOME/.config/nix-darwin/install.sh";
+      nix-re="$HOME/.config/nix-darwin/install.sh";
       theme="$HOME/.config/nix-darwin/scripts/theme-switch.sh";
 
       nix-esp="nix develop github:mirrexagon/nixpkgs-esp-dev#esp32-idf -c $SHELL";
@@ -261,7 +264,7 @@
   };
 
   programs.ghostty = {
-    enable = true;
+    enable = isDarwin;
     package = pkgs.ghostty-bin;
     enableZshIntegration = true;
     settings = {
@@ -279,6 +282,21 @@
       custom-shader = "${config.home.homeDirectory}/.config/nix-darwin/ghostty/shaders/cursor_smear.glsl";
       custom-shader-animation = "always";
       config-file = "?${config.home.homeDirectory}/.config/ghostty/theme.conf";
+    };
+  };
+
+  programs.kitty = {
+    enable = !isDarwin;
+    font = {
+      name = "MesloLGS NF";
+      size = 13;
+    };
+    settings = {
+      background_opacity = "0.82";
+      window_padding_width = 10;
+      hide_window_decorations = true;
+      confirm_os_window_close = 0;
+      enable_audio_bell = false;
     };
   };
 

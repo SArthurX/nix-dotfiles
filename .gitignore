@@ -1,3 +1,4 @@
 # Local machine-specific configuration
 host.nix
+hardware-configuration.nix
 .DS_Store

@@ -3,13 +3,31 @@ set -eu
 
 REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 USERNAME="${SUDO_USER:-$(id -un)}"
-HOSTNAME="$(scutil --get LocalHostName)"
+OS="$(uname -s)"
+ARCH="$(uname -m)"
 
-case "$(uname -m)" in
-  arm64)  SYSTEM="aarch64-darwin" ;;
-  x86_64) SYSTEM="x86_64-darwin" ;;
+case "$OS" in
+  Darwin)
+    HOSTNAME="$(scutil --get LocalHostName)"
+    case "$ARCH" in
+      arm64)  SYSTEM="aarch64-darwin" ;;
+      x86_64) SYSTEM="x86_64-darwin" ;;
+      *) echo "Unsupported macOS arch: $ARCH" >&2; exit 1 ;;
+    esac
+    ;;
+  Linux)
+    HOSTNAME="$(hostname -s)"
+    case "$ARCH" in
+      x86_64)        SYSTEM="x86_64-linux" ;;
+      aarch64|arm64) SYSTEM="aarch64-linux" ;;
+      *) echo "Unsupported Linux arch: $ARCH" >&2; exit 1 ;;
+    esac
+    if [ -f /etc/nixos/hardware-configuration.nix ]; then
+      cp /etc/nixos/hardware-configuration.nix "$REPO_DIR/hardware-configuration.nix"
+    fi
+    ;;
   *)
-    echo "Unsupported architecture: $(uname -m)" >&2
+    echo "Unsupported OS: $OS" >&2
     exit 1
     ;;
 esac
@@ -30,8 +48,12 @@ fi
 
 FLAKE_REF="path:$REPO_DIR#$HOSTNAME"
 
-if command -v darwin-rebuild >/dev/null 2>&1; then
-  exec sudo darwin-rebuild switch --flake "$FLAKE_REF"
+if [ "$OS" = "Darwin" ]; then
+  if command -v darwin-rebuild >/dev/null 2>&1; then
+    exec sudo darwin-rebuild switch --flake "$FLAKE_REF"
+  else
+    exec sudo nix run nix-darwin -- switch --flake "$FLAKE_REF"
+  fi
 else
-  exec sudo nix run nix-darwin -- switch --flake "$FLAKE_REF"
+  exec sudo nixos-rebuild switch --flake "$FLAKE_REF"
 fi

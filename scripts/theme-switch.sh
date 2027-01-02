@@ -158,7 +158,15 @@ theme = $GHOSTTY_THEME
 custom-shader = $GHOSTTY_SHADER_OUT
 EOF
 
-# 3. Update Cava config (macOS CoreAudio Tap + live theme gradient)
+# 3. Update Cava config (macOS CoreAudio Tap / Linux PipeWire + live theme gradient)
+if [ "$(uname -s)" = "Darwin" ]; then
+  CAVA_METHOD="coreaudio"
+  CAVA_SOURCE="tap"
+else
+  CAVA_METHOD="pipewire"
+  CAVA_SOURCE="auto"
+fi
+
 cat > "$CAVA_CONF" <<EOF
 [general]
 live-config = 1
@@ -168,8 +176,8 @@ bar_width = 2
 bar_spacing = 1
 
 [input]
-method = coreaudio
-source = tap
+method = $CAVA_METHOD
+source = $CAVA_SOURCE
 
 [color]
 gradient = 1

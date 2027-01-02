@@ -49,7 +49,11 @@
     telegram-desktop
   ];
 
-  fonts.packages = [ pkgs.meslo-lgs-nf ];
+  fonts.packages = with pkgs; [
+    meslo-lgs-nf
+    noto-fonts-cjk-sans
+    noto-fonts-color-emoji
+  ];
 
   programs.zsh.enable = true;
   users.users.${username} = {

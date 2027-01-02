@@ -13,6 +13,9 @@
 
   outputs = { self, nix-darwin, nixpkgs, home-manager }@inputs:
   let
+    host = if builtins.pathExists ./host.nix then import ./host.nix else import ./host.nix.example;
+    inherit (host) username hostname system;
+
     configuration = { pkgs, ... }: {
       environment.systemPackages = with pkgs;[
         #vscode-fhs
@@ -35,15 +38,18 @@
 
       ];
       
+      fonts.packages = [ pkgs.meslo-lgs-nf ];
+
       #services.nix-daemon.enable = true;
-      system.primaryUser = "sx";      
+      system.primaryUser = username;
+      system.defaults.NSGlobalDomain._HIHideMenuBar = true;
       nix = {
         optimise.automatic = true;
         settings = {
           experimental-features = "nix-command flakes";
         };
       };
-      users.users.sx.home = "/Users/sx";
+      users.users.${username}.home = "/Users/${username}";
       programs.zsh.enable = true;
 
       system.configurationRevision = self.rev or self.dirtyRev or null;
@@ -51,7 +57,7 @@
       system.stateVersion = 4;
 
       nixpkgs = {
-        hostPlatform = "aarch64-darwin";
+        hostPlatform = system;
         overlays = import ./overlays.nix;
         config = {
           allowUnsupportedSystem = true;
@@ -64,8 +70,8 @@
     };
   in
   {
-    darwinConfigurations."mbp" = nix-darwin.lib.darwinSystem {
-      system = "aarch64-darwin";
+    darwinConfigurations.${hostname} = nix-darwin.lib.darwinSystem {
+      inherit system;
       modules = [
         configuration
         #(import ./homebrew.nix)
@@ -76,11 +82,11 @@
         home-manager.darwinModules.home-manager {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
-          home-manager.users.sx = import ./home.nix;
+          home-manager.users.${username} = import ./home.nix;
         }
       ];
     };
 
-    darwinPackages = self.darwinConfigurations."mbp".pkgs;
+    darwinPackages = self.darwinConfigurations.${hostname}.pkgs;
   };
 }

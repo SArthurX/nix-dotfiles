@@ -233,7 +233,7 @@
       
       ys="yabai -m query --windows";
 
-	    darwin-re="sudo darwin-rebuild switch --flake $HOME/.config/nix-darwin";
+	    darwin-re="sudo darwin-rebuild switch --flake path:$HOME/.config/nix-darwin";
       theme="$HOME/.config/nix-darwin/scripts/theme-switch.sh";
 
       nix-esp="nix develop github:mirrexagon/nixpkgs-esp-dev#esp32-idf -c $SHELL";
@@ -284,5 +284,11 @@
 
   home.sessionVariables.EDITOR = "nvim";
   xdg.configFile."nvim".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix-darwin/nvim";
-  
+
+  # Auto-initialize default theme files on a fresh machine
+  home.activation.initTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ ! -f "$HOME/.config/sketchybar_theme" ] && [ -x "$HOME/.config/nix-darwin/scripts/theme-switch.sh" ]; then
+      $DRY_RUN_CMD "$HOME/.config/nix-darwin/scripts/theme-switch.sh" cyberpunk
+    fi
+  '';
 }

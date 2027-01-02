@@ -233,7 +233,7 @@
       
       ys="yabai -m query --windows";
 
-	    darwin-re="sudo darwin-rebuild switch --flake path:$HOME/.config/nix-darwin";
+	    darwin-re="$HOME/.config/nix-darwin/install.sh";
       theme="$HOME/.config/nix-darwin/scripts/theme-switch.sh";
 
       nix-esp="nix develop github:mirrexagon/nixpkgs-esp-dev#esp32-idf -c $SHELL";

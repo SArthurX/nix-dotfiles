@@ -15,27 +15,14 @@ Declarative macOS (Apple Silicon) development environment and rice managed with 
 ## Quick Start (Fresh Mac)
 
 1. Install Nix with flakes enabled.
-2. Clone this repository to `~/.config/nix-darwin`:
+2. Clone this repository to `~/.config/nix-darwin` and run the installer:
    ```bash
    git clone -b nix-darwin https://github.com/SArthurX/nix-dotfiles.git ~/.config/nix-darwin
+   ~/.config/nix-darwin/install.sh
    ```
-3. Copy the host template and edit `host.nix` to match your macOS username and `LocalHostName` (`scutil --get LocalHostName`):
-   ```bash
-   cp host.nix.example host.nix
-   ```
-   ```nix
-   {
-     username = "your-user";
-     hostname = "your-host";
-     system = "aarch64-darwin";
-   }
-   ```
-   *(Note: `host.nix` is gitignored so your personal username/hostname stays local.)*
-4. Build and activate using `path:` so Nix includes your gitignored `host.nix` (first run automatically initializes the default `cyberpunk` theme files):
-   ```bash
-   sudo nix run nix-darwin -- switch --flake path:$HOME/.config/nix-darwin
-   ```
-   After the initial bootstrap, use `darwin-re` to rebuild and apply changes.
+   `install.sh` automatically detects your macOS username, `LocalHostName`, and CPU architecture, writes a gitignored `host.nix`, bootstraps `nix-darwin`, and initializes the default `cyberpunk` theme.
+
+   After the initial setup, use `darwin-re` to rebuild and apply changes.
 
 ## Instant Theme Switching (No Rebuild Needed)
 

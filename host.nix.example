@@ -1,5 +1,0 @@
-{
-  username = "your-user";
-  hostname = "your-host";
-  system = "aarch64-darwin";
-}

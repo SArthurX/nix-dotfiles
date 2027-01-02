@@ -13,8 +13,7 @@
 
   outputs = { self, nix-darwin, nixpkgs, home-manager }@inputs:
   let
-    host = if builtins.pathExists ./host.nix then import ./host.nix else import ./host.nix.example;
-    inherit (host) username hostname system;
+    inherit (import ./host.nix) username hostname system;
 
     configuration = { pkgs, ... }: {
       environment.systemPackages = with pkgs;[

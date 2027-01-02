@@ -1,32 +1,34 @@
-# nix-darwin Dotfiles
+# Cross-Platform Nix Dotfiles (macOS & NixOS)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Declarative macOS (Apple Silicon) development environment and rice managed with `nix-darwin` + `home-manager`, featuring instant full-system live theme switching without rebuilding Nix.
+Single-branch declarative configuration for **macOS (`nix-darwin`)** and **NixOS** powered by Nix Flakes + Home Manager, with instant full-system live theme switching.
 
 ## Stack
 
-- **Status Bar & Window Borders**: `SketchyBar` (SbarLua floating islands with interactive calendar, system telemetry, network, battery, audio, and media HUD popups), `JankyBorders` (gradient active window borders), `yabai` + `skhd`
-- **Terminal & Workflow**: `Ghostty` (frosted glass + custom GLSL cursor smear shader), `tmux` (transparent capsule status bar) + `sesh` (floating session picker), `zsh` + `Powerlevel10k`
-- **Editor**: `Neovim` (AstroNvim v7 + Mason auto-installed LSPs)
-- **CLI Suite**: `fastfetch` (responsive Braille HUD), `cava` (CoreAudio tap audio spectrum), `zoxide`, `eza`, `atuin`, `delta`, `fzf`, `ripgrep`, `fd`, `lazygit`, `yazi`, `btop`
-- **Fonts**: `MesloLGS NF` and `sketchybar-app-font` (installed automatically via Nix)
+- **Shared Across macOS & NixOS**:
+  - **Workflow & Shell**: `tmux` (transparent capsule status bar) + `sesh` (floating session picker), `zsh` + `Powerlevel10k`
+  - **Editor**: `Neovim` (AstroNvim v7 + Mason auto-installed LSPs)
+  - **CLI Suite**: `fastfetch` (responsive Braille HUD), `cava` (CoreAudio tap on macOS / PipeWire on NixOS), `zoxide`, `eza`, `atuin`, `delta`, `fzf`, `ripgrep`, `fd`, `lazygit`, `yazi`, `btop`
+  - **Font**: `MesloLGS NF`
+- **macOS (`modules/darwin.nix`)**: `Ghostty` (frosted glass + GLSL cursor smear shader), `SketchyBar` (SbarLua floating islands + interactive HUD popups), `JankyBorders`, `yabai` + `skhd`, `sketchybar-app-font`
+- **NixOS (`modules/nixos.nix`)**: `Kitty`, `Hyprland`, `rofi`, `waybar`, `dunst`, `awww`, `wl-clipboard`, `grim`, `slurp`, `pavucontrol`, `networkmanagerapplet`, PipeWire
 
-## Quick Start (Fresh Mac)
+## Quick Start (macOS or NixOS)
 
-1. Install Nix with flakes enabled.
+1. Install Nix with flakes enabled (or boot into NixOS).
 2. Clone this repository to `~/.config/nix-darwin` and run the installer:
    ```bash
-   git clone -b nix-darwin https://github.com/SArthurX/nix-dotfiles.git ~/.config/nix-darwin
+   git clone https://github.com/SArthurX/nix-dotfiles.git ~/.config/nix-darwin
    ~/.config/nix-darwin/install.sh
    ```
-   `install.sh` automatically detects your macOS username, `LocalHostName`, and CPU architecture, writes a gitignored `host.nix`, bootstraps `nix-darwin`, and initializes the default `cyberpunk` theme.
+   `install.sh` automatically detects your OS (`Darwin` vs `Linux`), username, hostname, and architecture, generates a gitignored `host.nix` (and copies `/etc/nixos/hardware-configuration.nix` on NixOS), switches to the appropriate `nix-darwin` or `NixOS` configuration, and initializes the default `cyberpunk` theme.
 
-   After the initial setup, use `darwin-re` to rebuild and apply changes.
+   After the initial setup, use `nix-re` (or `darwin-re`) to rebuild and apply changes.
 
 ## Instant Theme Switching (No Rebuild Needed)
 
-Click the Apple icon on the top-left of SketchyBar, or run:
+Click the Apple icon on SketchyBar (macOS) or run:
 
 ```bash
 theme cyberpunk   # Cyberpunk 2077 (neon pink / electric cyan / cyber yellow)
@@ -39,7 +41,7 @@ Updates **SketchyBar, JankyBorders, Ghostty (including cursor trail shader color
 
 ## Key Shortcuts & Aliases
 
-- `darwin-re` — Rebuild and switch `nix-darwin` configuration
+- `nix-re` / `darwin-re` — Rebuild and switch system configuration
 - `ff` — Responsive Fastfetch HUD (auto-runs on new Ghostty windows)
 - `s` — Launch `sesh` floating session picker into `tmux`
 - Inside `tmux` (prefix `Ctrl+a`): `|` / `-` split panes, `h/j/k/l` navigate panes, `T` open `sesh`, `g` open floating `lazygit`, `d` detach

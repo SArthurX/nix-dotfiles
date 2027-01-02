@@ -11,77 +11,25 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nix-darwin, nixpkgs, home-manager }@inputs:
+  outputs = { self, nix-darwin, nixpkgs, home-manager }:
   let
     inherit (import ./host.nix) username hostname system;
-
-    configuration = { pkgs, ... }: {
-      environment.systemPackages = with pkgs;[
-        #vscode-fhs
-
-        python3
-        uv
-        rustc
-        cargo
-        wasm-pack
-        nodejs
-
-        hexo-cli
-        obsidian
-        
-        vencord
-
-        telegram-desktop
-        raycast
-
-
-      ];
-      
-      fonts.packages = [ pkgs.meslo-lgs-nf ];
-
-      #services.nix-daemon.enable = true;
-      system.primaryUser = username;
-      system.defaults.NSGlobalDomain._HIHideMenuBar = true;
-      nix = {
-        optimise.automatic = true;
-        settings = {
-          experimental-features = "nix-command flakes";
-        };
-      };
-      users.users.${username}.home = "/Users/${username}";
-      programs.zsh.enable = true;
-
-      system.configurationRevision = self.rev or self.dirtyRev or null;
-
-      system.stateVersion = 4;
-
-      nixpkgs = {
-        hostPlatform = system;
-        overlays = import ./overlays.nix;
-        config = {
-          allowUnsupportedSystem = true;
-          allowUnfree = true; 
-          allowBroken = false;
-        };
-      };
-      security.pam.services.sudo_local.touchIdAuth = true;
-      services.skhd.enable = true;
-    };
   in
   {
     darwinConfigurations.${hostname} = nix-darwin.lib.darwinSystem {
       inherit system;
+      specialArgs = { inherit self username system; };
       modules = [
-        configuration
-        #(import ./homebrew.nix)
-        (import ./yabai.nix)
-        (import ./skhd.nix)
-        (import ./sketchybar.nix)
-        (import ./borders.nix)
-        home-manager.darwinModules.home-manager {
+        ./modules/darwin.nix
+        ./modules/yabai.nix
+        ./modules/skhd.nix
+        ./modules/sketchybar.nix
+        ./modules/borders.nix
+        home-manager.darwinModules.home-manager
+        {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
-          home-manager.users.${username} = import ./home.nix;
+          home-manager.users.${username} = import ./modules/home.nix;
         }
       ];
     };
